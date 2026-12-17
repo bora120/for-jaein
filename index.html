@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>재인에게 온 편지</title>
+<meta name="claude:search" content="A mobile anniversary letter page opened from a QR code gift. A sealed envelope opens on tap to reveal a scrapbook of memory photos with captions, followed by a handwritten-style anniversary letter. Like a digital love letter, e-card or couple scrapbook.">
+<style>
+@font-face{font-family:"Saeeum";src:url("fonts/saeeum.woff2") format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f7c9d4,#2a0f18);--env:light-dark(#9c1d3c,#b3244a);--env2:light-dark(#7d1530,#8c1a39);--paper:#fffdfb;--ink:light-dark(#3a1220,#fbe3ea);--line:#f3d6de}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;background:var(--bg);color:var(--ink);font:20px/1.55 "Saeeum","Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{text-align:center;padding:44px 16px 4px}
+h1{font-size:clamp(38px,10vw,54px);line-height:1.05;margin:0 0 10px;font-weight:400}
+.dday{font-size:22px}.dday b{color:var(--env);font-size:28px;font-weight:400}
+</style>
+<header>
+  <h1>재인아, 메리 크리스마스</h1>
+  <div class="dday">우리 함께한 지 <b>2주년</b> · <b>731</b>일째</div>
+</header>
+
+<style>
+.stage{width:min(92vw,420px);margin:24px auto 0}
+.env{position:relative;width:100%;aspect-ratio:4/3;background:var(--env);border-radius:10px;cursor:pointer;border:0;padding:0;box-shadow:0 18px 40px rgb(80 0 20/.3);display:block}
+.env:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.flap{position:absolute;inset:0 0 auto 0;height:58%;background:var(--env2);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease;z-index:3}
+.pocket{position:absolute;inset:0;background:linear-gradient(to top right,var(--env) 50%,transparent 50%) left/50.5% 100% no-repeat,linear-gradient(to top left,var(--env) 50%,transparent 50%) right/50.5% 100% no-repeat;z-index:2;border-radius:10px}
+.seal{position:absolute;left:50%;top:52%;translate:-50% -50%;width:64px;height:64px;z-index:4;transition:opacity .3s}
+.peek{position:absolute;left:7%;right:7%;top:12%;bottom:8%;background:var(--paper);border-radius:6px;z-index:1;transition:transform .7s ease .3s}
+.hint{text-align:center;margin-top:16px;font-size:22px}
+.open .flap{transform:rotateX(180deg);z-index:0}
+.open .seal{opacity:0}
+.open .peek{transform:translateY(-40%)}
+</style>
+<div class="stage" id="stage">
+  <button class="env" id="env" aria-label="편지 열기">
+    <div class="peek"></div><div class="pocket"></div><div class="flap"></div>
+    <svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ff8fab"/><path d="M32 46s-13-8-13-17a7 7 0 0 1 13-4 7 7 0 0 1 13 4c0 9-13 17-13 17z" fill="#fff"/></svg>
+  </button>
+  <p class="hint" id="hint">봉투를 눌러서 열어봐 💌</p>
+</div>
+
+<style>
+#inside{display:none;opacity:0;translate:0 30px;transition:opacity .8s ease .5s,translate .8s ease .5s}
+#inside.show{display:block}#inside.in{opacity:1;translate:0 0}
+h2{text-align:center;font-size:clamp(32px,8vw,42px);font-weight:400;line-height:1.1;margin:48px 16px 6px}
+.sub{text-align:center;margin:0 16px 24px;font-size:20px}
+.mems{width:min(86vw,520px);margin:0 auto;display:grid;gap:34px}
+.pol{background:var(--paper);color:#3a1220;padding:14px 14px 20px;border-radius:4px;box-shadow:0 14px 30px rgb(80 0 20/.22)}
+.pol:nth-child(odd){rotate:-1.5deg}.pol:nth-child(even){rotate:1.5deg}
+.ph{aspect-ratio:4/3;background:#fbe9ee;border:2px dashed #e7a7b7;border-radius:2px;display:grid;place-items:center;color:#b06a7e;font-size:22px;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pol .when{color:#9c1d3c;font-size:20px;margin:12px 4px 0}
+.pol h3{font-size:28px;font-weight:400;margin:0 4px;line-height:1.2}
+.pol p{margin:6px 4px 0;font-size:22px;white-space:pre-line}
+.note{text-align:center;font:13px/1.4 system-ui,sans-serif;opacity:.75;margin:22px 16px 0}
+</style>
+<div id="inside">
+  <h2>우리가 함께한 날들</h2>
+  <p class="sub">2024년 크리스마스부터 지금까지</p>
+  <div class="mems" id="mems"></div>
+  
+<style>
+.letter{width:min(92vw,520px);margin:28px auto 56px;background:var(--paper);color:#3a1220;border-radius:8px;padding:32px 26px 36px;box-shadow:0 18px 40px rgb(80 0 20/.25);font-size:24px;line-height:40px;background-image:repeating-linear-gradient(transparent 0 39px,var(--line) 39px 40px);background-position:0 31px}
+.letter p{margin:0 0 40px;white-space:pre-line}
+.sign{text-align:right}
+</style>
+  <h2>두 번째 크리스마스 편지</h2>
+  <article class="letter">
+<p>재인아, 안녕! 우리 벌써 2주년이야.</p>
+<p>2년 전 크리스마스에 시작한 우리가 이렇게 두 번째 크리스마스를 맞았다는 게 아직도 신기해. 위에 있는 사진들 보면서 나도 하나하나 다시 떠올려 봤어.</p>
+<p>멀리 있어서 같이 못 보내는 날도 많았지만, 그만큼 더 소중해졌다고 생각해. 늘 먼저 내 걱정해 줘서 고마워.</p>
+<p>세 번째 크리스마스는 꼭 옆에서 같이 보내자. 아프지 말고 밥 잘 챙겨 먹어!</p>
+<p>메리 크리스마스, 많이 사랑해 ♥</p>
+<p class="sign">- 가연이가</p>
+  </article>
+</div>
+
+<script>
+{
+  // 추억 목록: img에 사진 파일 경로(예: "photos/1.jpg"), 날짜·제목·멘트를 채우면 됨
+  const mems=[
+    {img:"",when:"2024.12.25",title:"우리의 첫날",text:"크리스마스에 시작한 우리.\n그날 떨렸던 거 아직도 기억나."},
+    {img:"",when:"2025.",title:"추억 제목",text:"이 사진에 대한 멘트를 여기에 써."},
+    {img:"",when:"2025.",title:"추억 제목",text:"이 사진에 대한 멘트를 여기에 써."},
+    {img:"",when:"2026.",title:"추억 제목",text:"이 사진에 대한 멘트를 여기에 써."}
+  ];
+  document.getElementById('mems').innerHTML=mems.map((m,i)=>`<figure class="pol" style="margin:0">
+    <div class="ph">${m.img?`<img src="${m.img}" alt="${m.title}" loading="lazy">`:`사진 ${i+1} 자리`}</div>
+    <p class="when">${m.when}</p><h3>${m.title}</h3><p>${m.text}</p></figure>`).join('');
+
+  const env=document.getElementById('env'),stage=document.getElementById('stage'),inside=document.getElementById('inside'),hint=document.getElementById('hint');
+  env.addEventListener('click',()=>{
+    if(stage.classList.contains('open'))return;
+    stage.classList.add('open');hint.textContent='';
+    inside.classList.add('show');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>inside.classList.add('in')));
+    setTimeout(()=>inside.scrollIntoView({behavior:'smooth',block:'start'}),1100);
+  });
+}
+</script>
+</body>
+</html>
