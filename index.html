@@ -3,106 +3,260 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>재인에게 온 편지</title>
-<meta name="claude:search" content="A mobile anniversary letter page opened from a QR code gift. A sealed envelope opens on tap to reveal a scrapbook of memory photos with captions, followed by a handwritten-style anniversary letter. Like a digital love letter, e-card or couple scrapbook.">
+<title>재인에게</title>
+<meta name="robots" content="noindex, nofollow">
 <style>
-@font-face{font-family:"Saeeum";src:url("fonts/saeeum.woff2") format("woff2");font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#f7c9d4,#2a0f18);--env:light-dark(#9c1d3c,#b3244a);--env2:light-dark(#7d1530,#8c1a39);--paper:#fffdfb;--ink:light-dark(#3a1220,#fbe3ea);--line:#f3d6de}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@font-face{font-family:"Konkon";src:url("fonts/konkon.ttf") format("truetype");font-display:swap}
+:root{--red:#c8102e;--ink:#1f1f1f;--sub:#8c8c8c;--line:#e3e3e3}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100svh;background:var(--bg);color:var(--ink);font:20px/1.55 "Saeeum","Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;font:20px/1.6 "Konkon",system-ui,sans-serif;overflow-x:clip;background:#fff;color:var(--ink)}
+button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== 표지 ===== */
+.cover{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;border:0;background:none;width:100%}
+.to{font-size:18px;color:var(--sub)}
+.name{font-size:clamp(56px,16vw,80px);line-height:1;margin:10px 0 20px}
+.rule{height:1px;background:var(--red);margin:0 auto 20px;width:0;animation:draw 1.2s .3s ease forwards}
+@keyframes draw{to{width:44px}}
+.dates{font-size:18px;color:#666}
+.tap{margin-top:60px;font-size:16px;color:#b5b5b5;animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+
+/* ===== 본문 ===== */
+main{display:none;max-width:480px;margin:0 auto;padding:0 22px}
+html.snap{scroll-snap-type:y mandatory}
+.intro{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;scroll-snap-align:start}
+.intro .period{font-size:16px;color:var(--sub);margin:0 0 14px}
+.intro .big{font-size:clamp(36px,10vw,46px);line-height:1.15;margin:0}
+.intro .rule{width:44px;margin:22px auto;animation:none}
+.intro .count{font-size:19px;color:#555;margin:0}
+.intro .count b{color:var(--red);font-weight:400}
+.down{position:absolute;bottom:40px;left:0;right:0;font-size:15px;color:#b5b5b5}
+.down svg{display:block;margin:8px auto 0;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+.snap-end{min-height:100svh;display:flex;align-items:center;scroll-snap-align:center}
+.letter-wrap{padding:64px 0 0;scroll-snap-align:start}
+body.open .cover{display:none}
+body.open main{display:block;animation:up 1s ease both}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+
+/* 타임라인 */
+.line{position:relative;padding-left:28px}
+.line::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--line)}
+figure{margin:0;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:32px 0;scroll-snap-align:center;scroll-snap-stop:always}
+.when{position:relative;font-size:15px;color:var(--red);margin:0 0 10px}
+.when::before{content:"";position:absolute;left:-27px;top:7px;width:9px;height:9px;border-radius:50%;background:#fff;border:1.5px solid var(--red)}
+.photos{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin-bottom:14px}
+.ph{aspect-ratio:1;background:#f1f1f1;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.txt{margin:0;color:#333;white-space:pre-line}
+.txt+.txt{margin-top:12px}
+.now{position:relative;font-size:18px;color:var(--red);margin:0}
+.now::before{content:"";position:absolute;left:-27px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+
+/* 편지 */
+.letter{font-size:21px;line-height:1.95}
+.letter p{margin:0 0 1.2em;white-space:pre-line}
+.letter p:first-child{font-size:26px;line-height:1.5}
+.end{text-align:center;padding:24px 0 80px;color:#666;font-size:18px}
+.end svg{display:block;margin:0 auto 10px}
+
+/* 스크롤 등장 효과 */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .9s ease,transform .9s ease}
+.reveal.seen{opacity:1;transform:none}
+/* ===== 비밀번호 ===== */
+.gate{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .6s ease}
+.gate .lbl{font-size:18px;color:var(--sub);margin:0}
+.gate .rule{margin:18px auto 36px}
+.slots{position:relative;display:flex;gap:14px;justify-content:center}
+.slot{width:26px;height:34px;border-bottom:1.5px solid #d6d6d6;display:grid;place-items:center;transition:border-color .2s}
+.slot.on{border-bottom-color:var(--red)}
+.slot.on::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--red)}
+.slot.cur{border-bottom-color:#999}
+.slots input{position:absolute;inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);opacity:0;font-size:16px;border:0;caret-color:transparent;cursor:pointer}
+.gate .err{font-size:16px;color:var(--red);min-height:1.6em;margin:18px 0 0}
+.gate .hint{font-size:16px;color:#b5b5b5;margin:28px 0 0}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+body:not(.unlocked) .cover{display:none}
+body.unlocked .gate{display:none}
 </style>
 </head>
 <body>
-<style>
-header{text-align:center;padding:44px 16px 4px}
-h1{font-size:clamp(38px,10vw,54px);line-height:1.05;margin:0 0 10px;font-weight:400}
-.dday{font-size:22px}.dday b{color:var(--env);font-size:28px;font-weight:400}
-</style>
-<header>
-  <h1>재인아, 메리 크리스마스</h1>
-  <div class="dday">우리 함께한 지 <b>2주년</b> · <b>731</b>일째</div>
-</header>
 
-<style>
-.stage{width:min(92vw,420px);margin:24px auto 0}
-.env{position:relative;width:100%;aspect-ratio:4/3;background:var(--env);border-radius:10px;cursor:pointer;border:0;padding:0;box-shadow:0 18px 40px rgb(80 0 20/.3);display:block}
-.env:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
-.flap{position:absolute;inset:0 0 auto 0;height:58%;background:var(--env2);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease;z-index:3}
-.pocket{position:absolute;inset:0;background:linear-gradient(to top right,var(--env) 50%,transparent 50%) left/50.5% 100% no-repeat,linear-gradient(to top left,var(--env) 50%,transparent 50%) right/50.5% 100% no-repeat;z-index:2;border-radius:10px}
-.seal{position:absolute;left:50%;top:52%;translate:-50% -50%;width:64px;height:64px;z-index:4;transition:opacity .3s}
-.peek{position:absolute;left:7%;right:7%;top:12%;bottom:8%;background:var(--paper);border-radius:6px;z-index:1;transition:transform .7s ease .3s}
-.hint{text-align:center;margin-top:16px;font-size:22px}
-.open .flap{transform:rotateX(180deg);z-index:0}
-.open .seal{opacity:0}
-.open .peek{transform:translateY(-40%)}
-</style>
-<div class="stage" id="stage">
-  <button class="env" id="env" aria-label="편지 열기">
-    <div class="peek"></div><div class="pocket"></div><div class="flap"></div>
-    <svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ff8fab"/><path d="M32 46s-13-8-13-17a7 7 0 0 1 13-4 7 7 0 0 1 13 4c0 9-13 17-13 17z" fill="#fff"/></svg>
-  </button>
-  <p class="hint" id="hint">봉투를 눌러서 열어봐 💌</p>
-</div>
+<section class="gate" id="gate">
+  <p class="lbl">비밀번호를 입력해 줘</p>
+  <span class="rule"></span>
+  <form id="gateForm" autocomplete="off">
+    <div class="slots" id="slots">
+      <span class="slot"></span><span class="slot"></span><span class="slot"></span>
+      <span class="slot"></span><span class="slot"></span><span class="slot"></span>
+      <input id="pw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" aria-label="비밀번호 6자리" autofocus>
+    </div>
+    <p class="err" id="err" aria-live="polite"></p>
+  </form>
+  <p class="hint">힌트 · 여자친구 생년월일 6자리!</p>
+</section>
 
-<style>
-#inside{display:none;opacity:0;translate:0 30px;transition:opacity .8s ease .5s,translate .8s ease .5s}
-#inside.show{display:block}#inside.in{opacity:1;translate:0 0}
-h2{text-align:center;font-size:clamp(32px,8vw,42px);font-weight:400;line-height:1.1;margin:48px 16px 6px}
-.sub{text-align:center;margin:0 16px 24px;font-size:20px}
-.mems{width:min(86vw,520px);margin:0 auto;display:grid;gap:34px}
-.pol{background:var(--paper);color:#3a1220;padding:14px 14px 20px;border-radius:4px;box-shadow:0 14px 30px rgb(80 0 20/.22)}
-.pol:nth-child(odd){rotate:-1.5deg}.pol:nth-child(even){rotate:1.5deg}
-.ph{aspect-ratio:4/3;background:#fbe9ee;border:2px dashed #e7a7b7;border-radius:2px;display:grid;place-items:center;color:#b06a7e;font-size:22px;overflow:hidden}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.pol .when{color:#9c1d3c;font-size:20px;margin:12px 4px 0}
-.pol h3{font-size:28px;font-weight:400;margin:0 4px;line-height:1.2}
-.pol p{margin:6px 4px 0;font-size:22px;white-space:pre-line}
-.note{text-align:center;font:13px/1.4 system-ui,sans-serif;opacity:.75;margin:22px 16px 0}
-</style>
-<div id="inside">
-  <h2>우리가 함께한 날들</h2>
-  <p class="sub">2024년 크리스마스부터 지금까지</p>
-  <div class="mems" id="mems"></div>
-  
-<style>
-.letter{width:min(92vw,520px);margin:28px auto 56px;background:var(--paper);color:#3a1220;border-radius:8px;padding:32px 26px 36px;box-shadow:0 18px 40px rgb(80 0 20/.25);font-size:24px;line-height:40px;background-image:repeating-linear-gradient(transparent 0 39px,var(--line) 39px 40px);background-position:0 31px}
-.letter p{margin:0 0 40px;white-space:pre-line}
-.sign{text-align:right}
-</style>
-  <h2>두 번째 크리스마스 편지</h2>
-  <article class="letter">
-<p>재인아, 안녕! 우리 벌써 2주년이야.</p>
-<p>2년 전 크리스마스에 시작한 우리가 이렇게 두 번째 크리스마스를 맞았다는 게 아직도 신기해. 위에 있는 사진들 보면서 나도 하나하나 다시 떠올려 봤어.</p>
-<p>멀리 있어서 같이 못 보내는 날도 많았지만, 그만큼 더 소중해졌다고 생각해. 늘 먼저 내 걱정해 줘서 고마워.</p>
-<p>세 번째 크리스마스는 꼭 옆에서 같이 보내자. 아프지 말고 밥 잘 챙겨 먹어!</p>
-<p>메리 크리스마스, 많이 사랑해 ♥</p>
-<p class="sign">- 가연이가</p>
-  </article>
-</div>
+<button class="cover" id="cover" aria-label="편지 열기">
+  <span class="to">To.</span>
+  <span class="name">재인</span>
+  <span class="rule"></span>
+  <span class="dates">2024.12.25 — 2026.12.25</span>
+  <span class="tap">눌러서 열어보기</span>
+</button>
+
+<main>
+  <div class="intro">
+    <p class="period">2024.12.25 — 2026.12.25</p>
+    <p class="big">우리가 함께한 날들</p>
+    <span class="rule"></span>
+    <p class="count"><b>731</b>일 동안 모은 <b>69</b>장의 기억</p>
+    <p class="down">아래로 넘겨 봐<svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 1l7 7 7-7" fill="none" stroke="#c8102e" stroke-width="1.5"/></svg></p>
+  </div>
+  <div class="line">
+    <div id="mems"></div>
+    <div class="snap-end"><p class="now">2026.12.25 · 그리고 오늘</p></div>
+  </div>
+
+  <div class="letter-wrap">
+  <div class="letter reveal" id="letter"></div>
+
+  <div class="end">
+    <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M9 15S1 10 1 5a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5-8 10-8 10z" fill="#c8102e"/></svg>
+    2026.12.25<br>가연이가
+  </div>
+  </div>
+</main>
 
 <script>
 {
-  // 추억 목록: img에 사진 파일 경로(예: "photos/1.jpg"), 날짜·제목·멘트를 채우면 됨
+  /* ============================================
+     ✏️ 추억 목록 (날짜순)
+     - 날짜(when)가 같은 추억은 자동으로 한 카드에 사진 두 장으로 묶여
+     - 줄바꿈은 \n
+     - pos: 사진이 정사각형으로 잘릴 때 보여줄 위치 ("50% 0%"=위쪽, "50% 100%"=아래쪽)
+     ============================================ */
   const mems=[
-    {img:"",when:"2024.12.25",title:"우리의 첫날",text:"크리스마스에 시작한 우리.\n그날 떨렸던 거 아직도 기억나."},
-    {img:"",when:"2025.",title:"추억 제목",text:"이 사진에 대한 멘트를 여기에 써."},
-    {img:"",when:"2025.",title:"추억 제목",text:"이 사진에 대한 멘트를 여기에 써."},
-    {img:"",when:"2026.",title:"추억 제목",text:"이 사진에 대한 멘트를 여기에 써."}
+    {"img": "photos/01.jpg", "when": "2024.12.25", "text": "아쿠아리움은 내 인생 두 번째였는데 너무 좋았어. 한 번도 안 가 본 롯데타워도 데려가 주고 말이야. 난 이날 네가 고백할 줄 알았는데 안 하길래 \"재인, 근데 고백 안 해?\" 하고 물어봤잖아. 그제서야 고백했었던 거 기억나? ㅎㅎ", "pos": "50% 45%"},
+    {"img": "photos/02.jpg", "when": "2025.01.03", "text": "내가 독감 걸려서 며칠 고생했을 때 네가 나를 위해 닭죽을 만들어 줬어. 네가 만든 요리를 너무 먹어 보고 싶었는데, 아플 때 만들어 줘서 그런지 더 기분이 좋았던 것 같아."},
+    {"img": "photos/03.jpg", "when": "2025.01.20", "text": "내 생일 기념으로 부산 해운대 여행을 갔어. 넌 부산에서 몸이 안 좋아서 너무 아쉬웠다고 하지만, 나는 네가 아픈데도 나랑 놀려고 노력하는 모습이 정말 고마웠어.", "pos": "50% 55%"},
+    {"img": "photos/04.jpg", "when": "2025.02.03", "text": "너 햄버거 별로 안 좋아하는데, 내가 이거 먹고 싶다고 며칠 동안 말하니까 같이 먹어 줬어. 그래도 네가 맛있게 먹어서 다행이었지."},
+    {"img": "photos/05.jpg", "when": "2025.02.04", "text": "스포츠몬스터 가서 진짜 재밌게 놀았어. 양궁 대결했는데 너 진짜 못했던 거 기억나? ㅎㅎ 조선시대에 살았으면 바로 죽었어.", "pos": "50% 55%"},
+    {"img": "photos/06.jpg", "when": "2025.02.10", "text": "이 게임 하면서 진짜 많이 웃었는데. 또 너랑 하구 싶다."},
+    {"img": "photos/07.jpg", "when": "2025.02.14", "text": "혜화 가서 은수가 추천해 준 돈까스 먹었어. 이거 되게 맛있었는데!", "pos": "50% 85%"},
+    {"img": "photos/08.jpg", "when": "2025.02.20", "text": "인형뽑기.. 네가 돈을 탕진하기 시작한 게 여기서부터였을까? ㅋㅋㅋㅋ"},
+    {"img": "photos/09.jpg", "when": "2025.03.07", "text": "그때 너도 인천에 있는 학교에 다니고 있었는데, 나를 위해 그 먼 곳에서 케이크를 들고 우리 집 앞까지 와 줬지. 너무너무 고마웠어."},
+    {"img": "photos/10.jpg", "when": "2025.03.14", "text": "화이트데이라고 꽃을 들고 왔지 뭐야. 며칠 전에 케이크를 받아서 절대 아무것도 주지 말라고 했는데, 그래도 챙겨 줘서 더 더 고마웠어.", "pos": "50% 55%"},
+    {"img": "photos/11.jpg", "when": "2025.03.19", "text": "와, 진격거 애니 완결된 지 벌써 거의 2년이 지났네. 이거 보고 되게 울었던 것 같은데, 맞지?", "pos": "50% 45%"},
+    {"img": "photos/12.jpg", "when": "2025.04.03", "text": "100일 기념으로 인천 가서 조개구이 먹었어. 나한테 새우 까 주겠다고 막 발라 줬잖아. 진짜 웃겨 ㅎㅎ 그리고 그때 둘 다 학교 다니던 중이라, 내가 너네 학교에 몰래 가서 놀래켜 주려고 했는데 실패했지..", "pos": "50% 30%"},
+    {"img": "photos/13.jpg", "when": "2025.04.30", "text": "서울 가서 반지 맞췄어. 이거 진짜 잘한 것 같아. 내가 좀 못 만들긴 했지만 너무 좋은 추억이었어.", "pos": "50% 60%"},
+    {"img": "photos/14.jpg", "when": "2025.04.30", "text": "같은 날 먹은 돈까스인데, 다시 봐도 진짜 맛있어 보이네.", "pos": "50% 70%"},
+    {"img": "photos/15.jpg", "when": "2025.05.19", "text": "이날이 우리의 맛집을 찾은 날이야.", "pos": "50% 60%"},
+    {"img": "photos/16.jpg", "when": "2025.06.06", "text": "노래하는 분수대는 꼭 봐야 한다면서 네가 나를 데려갔어. 진짜 이뻤어. 구슬 아이스크림도 먹었는데 기억나지?", "pos": "50% 65%"},
+    {"img": "photos/17.jpg", "when": "2025.06.23", "text": "은수네 가게에 찾아가서 먹었어. 이날 수민이네랑 더블 데이트도 했는데... 그 둘은 결국 헤어졌지."},
+    {"img": "photos/18.jpg", "when": "2025.07.10", "text": "200일 기념으로 속초에 갔어. 어느 체험관에 가서 같이 그림 그렸던 거 ㅎㅎ"},
+    {"img": "photos/19.jpg", "when": "2025.07.11", "text": "내가 커플티 사서 같이 입은 날! 너는 나한테 립스틱을 선물해 줬어."},
+    {"img": "photos/20.jpg", "when": "2025.07.30", "text": "파주에 유명한 햄버거집이 있다길래, 엄청 더운 날이었는데도 먹으러 갔어. 이때쯤 너 햄버거 쿨타임 돌아왔을 때였을려나?", "pos": "50% 75%"},
+    {"img": "photos/21.jpg", "when": "2025.08.16", "text": "내가 김치찌개 먹고 싶다고 몇 달을 말해 가지고 네가 겨우겨우 같이 먹어 준 날이야!! ㅋㅋ 여기 사장님이 참 착하셨어.", "pos": "50% 45%"},
+    {"img": "photos/22.jpg", "when": "2025.08.21", "text": "역전타 회식한 날 네가 나 데리러 와 준 건데, 결국 이승주까지 케어해 버린..", "pos": "50% 55%"},
+    {"img": "photos/23.jpg", "when": "2025.09.12", "text": "성수에서 피자 먹은 날! 네 생일이었는데도 내가 가고 싶었던 곳에 같이 가 줘서 고마워."},
+    {"img": "photos/24.jpg", "when": "2025.09.27", "text": "불꽃축제 본다고 네가 아침부터 자리 잡느라 고생한 날이야. 나는 그날 알바 때문에 좀 늦게 도착했는데, 너 덕분에 화려한 불꽃을 볼 수 있어서 너무 행복했어."},
+    {"img": "photos/25.jpg", "when": "2025.10.03", "text": "화정에서 원래 두끼 먹으려고 했는데, 못 먹어서 아무 데나 들어간 곳이 우리의 맛집이 됐지! 알고 보니 우리 아빠도 아는 맛집이었더라구."},
+    {"img": "photos/26.jpg", "when": "2025.10.17", "text": "내가 제일 좋아하는 사진 중 하나야. 비 오는 날 토미 산책시키는 거 진짜 웃겨 ㅋㅋ", "pos": "50% 55%"},
+    {"img": "photos/27.jpg", "when": "2025.10.21", "text": "이때가 300일이었을 거야! 이현석이 하는 밥독 진짜 먹어 보고 싶었는데, 네가 아침 일찍 그 먼 곳까지 가서 힘들게 포장해 와 줬어. 진짜 진짜 맛있었는데!!! 이젠 없어져서 아쉽다."},
+    {"img": "photos/28.jpg", "when": "2025.10.27", "text": "학교 끝나고 너 만나러 셔틀버스 타고 부평에 갔어. 수민이가 추천해 준 피자집에 갔는데 진짜 맛있었지? 네가 제일 좋아하는 피자로 등극했어."},
+    {"img": "photos/29.jpg", "when": "2025.11.01", "text": "운정 불꽃축제 보러 갔어. 서울에서 본 불꽃축제보다 불꽃을 훨씬 가까이서 볼 수 있어서, 그때랑은 또 다른 느낌으로 좋았던 날이야!", "pos": "50% 35%"},
+    {"img": "photos/30.jpg", "when": "2025.11.07", "text": "곧 빼빼로데이라고 저녁에 서은이랑 진짜 고생하면서 만들었는데 ㅋㅋㅋ 생각난다! 네가 되게 좋아해 줬는데."},
+    {"img": "photos/31.jpg", "when": "2025.12.02", "text": "제주도 여행 가서 바이크 시합했는데 내가 너 이겼다 ㅎㅎ 김생멍들이랑 진짜 재밌게 놀았는데, 또 같이 놀러 가고 싶네!"},
+    {"img": "photos/32.jpg", "when": "2025.12.16", "text": "이날 처음 수작카츠에 갔는데, 네가 내 매운 돈카츠를 먹어 보더니 개맛있다면서 다음부턴 내 거 시킬 거라고 했어. 네 입맛에 맞는 돈까스집을 드디어 찾은 것 같아서 너무 다행이었어."},
+    {"img": "photos/33.jpg", "when": "2025.12.24", "text": "크리스마스이브에 네가 정말 좋은 식당에 데려가 줬어. 호시카와였는데, 지금까지 내가 먹은 음식 중에 제일 맛있었다고 장담해. 너 덕분에 정말 행복했어. 너무 고마워.", "pos": "50% 55%"},
+    {"img": "photos/34.jpg", "when": "2025.12.25", "text": "크리스마스를 여기서 마무리했어. 넌 기념일마다 항상 성숙에 데려가 줬는데, 정작 나는 여기서 돈을 써 본 적이 한 번도 없네. 난 정말 좋은 남자친구를 곁에 둔 것 같아."},
+    {"img": "photos/35.jpg", "when": "2026.01.19", "text": "내 생일 기념으로 대전 여행을 갔어. 서연 언니가 알려 준 유명한 뼈구이집에 갔는데, 너무 맛있어서 네가 거의 흡입했잖아 ㅋㅋ"},
+    {"img": "photos/36.jpg", "when": "2026.01.20", "text": "새벽에 갑자기 편의점에 간다더니 좀 늦게 와서 뭐지? 했는데, 케이크를 사 왔어! 너 이런 거 잘 안 하는 사람인데 진짜 깜짝 놀랐지 뭐야. 너무너무 고마웠어.", "pos": "50% 40%"},
+    {"img": "photos/37.jpg", "when": "2026.01.20", "text": "같은 날, 이재인 바가지 머리 귀엽네 ㅋㅎㅋㅎㅋㅎㅋ", "pos": "50% 30%"},
+    {"img": "photos/38.jpg", "when": "2026.01.28", "text": "마크 진짜 재밌었는데! 동물원인가? 꾸밀 거라면서 동물들을 줄줄이 데려오는데 너무 웃겼어. 또 하고 싶은데 이재인이 안 해 주네.."},
+    {"img": "photos/39.jpg", "when": "2026.02.13", "text": "가평에서 놀고 온 다음에 용산역 아이파크몰에서 놀았어. 스타필드보다 훨씬 볼 게 많아서 재밌었던 것 같아. 커리는 처음 먹어 봤는데 진짜 맛있었어. 여기는 꼭 또 가자."},
+    {"img": "photos/40.jpg", "when": "2026.03.09", "text": "기억은 잘 안 나는데, 성숙을 또 간 걸 보니.. 무슨 기념일이었나 봐..!!!"},
+    {"img": "photos/41.jpg", "when": "2026.03.11", "text": "나를 위해서 맨날 파리바게뜨에 들르더니, 결국 진짜 사다 줬어. 네가 최고야.", "pos": "50% 45%"},
+    {"img": "photos/42.jpg", "when": "2026.03.20", "text": "SSG 응원하러 야구장에 갔어. 아주 어릴 때 가 보고 처음이었는데, 진짜 재밌더라. 너랑 또 가서 크림새우 먹구 싶다."},
+    {"img": "photos/43.jpg", "when": "2026.03.20", "text": "네가 만들다가 망했다면서 파베 초콜릿을 줬어. 망한 건 하나도 상관없고, 나를 위해 만들어 줬다는 게 진짜 진짜 감동이었어. 이 사진은 그날 찍은 건데, 내가 너무 웃겨하는 사진이라 넣어 봤어 ㅎㅎ", "pos": "50% 40%"},
+    {"img": "photos/44.jpg", "when": "2026.03.23", "text": "호수공원 산책하고 잠깐 앉아 있는데, 네가 초콜릿 만들기에 성공해서 이쁜 통에 담아 줬어. 나한테 왜 이렇게 잘해 주는 거야. 너한텐 고마운 일이 너무 많아."},
+    {"img": "photos/45.jpg", "when": "2026.04.24", "text": "한강에서 돗자리 펴고 놀기 전에 더현대를 구경했는데, 스콘이 진짜 맛있었어. 넌 스콘처럼 퍽퍽한 거 별로 안 좋아할 텐데, 내가 좋아하는 거라고 사 주고 같이 먹어 줘서 고마웠어. 너도 좋은 추억이었다구 했잖아 ㅎㅎ"},
+    {"img": "photos/46.jpg", "when": "2026.04.30", "text": "두 번째 맛집 방문이야. 사실 이 얘기는 안 할랬는데, 여기 오기 전날 내가 혜진이랑 술 마셔서 네가 진짜 화났던 날이다..?", "pos": "50% 60%"},
+    {"img": "photos/47.jpg", "when": "2026.05.07", "text": "다음 날이 500일이라서 너랑 하루 보내려고 원당에 숙소를 잡아 뒀어. 난 아무것도 준비 못 했는데, 네가 요즘 유행하는 케이크를 사 들고 와서 너무 깜짝 놀랐고 고마웠어. 네가 이렇게 케이크를 사 주면 왜 이렇게 기분이 좋을까?", "pos": "50% 30%"},
+    {"img": "photos/48.jpg", "when": "2026.05.08", "text": "킨텍스에서 원피스 팝업을 한다면서 네가 데려가 줬어. 넌 항상 즐거운 추억을 만들어 주는 것 같아. 마지막엔 카드 같은 거 가챠도 했잖아. 그거 나 아직도 간직하구 있어. 그리고 이날 저녁에도 성숙 갔다?!", "pos": "50% 55%"},
+    {"img": "photos/49.jpg", "when": "2026.05.13", "text": "밥독에 새로운 메뉴가 생겼다며 네가 맛있는 음료수랑 같이 사 왔어. 소스에 찍어 먹는 거였는데 진짜 맛있더라. 진짜 고생했을 텐데 힘들었다는 말 한마디도 안 해서 더 고마웠어."},
+    {"img": "photos/50.jpg", "when": "2026.05.22", "text": "이날은 스타필드 데이트를 했어. 돈까스도 먹고, 진짜 비싼 고디바 아이스크림도 네가 사 줬어. 고디바 맛있었는데, 다음엔 내가 사 줄게!", "pos": "50% 45%"},
+    {"img": "photos/51.jpg", "when": "2026.05.24", "text": "너 입대 전 마지막 여행이었지? 난 경주 여행이 진짜 즐거웠어. 이건 내가 제일 좋아하는 사진 중 하나야. 내가 너무 좋아하는 스타일의 숙소이기도 해서 정말 행복했던 것 같아. 특히 아침에 나온 조식이 너무 좋아서 충격이었다니까.", "pos": "50% 55%"},
+    {"img": "photos/52.jpg", "when": "2026.05.25", "text": "사람들이 줄 서 있던 닭강정을 포장해서, 분위기가 미친 숙소에서 먹었어. 넌 숙소를 어떻게 그렇게 잘 예약했어? 엄청 비쌌을 텐데. 너무 고마워."},
+    {"img": "photos/53.jpg", "when": "2026.05.26", "text": "경주월드에 갔는데 사람이 거의 없어서 놀이기구를 미친 듯이 탔어. 날씨가 더워서 물 맞는 거 엄청 타고 말이야. 근데 너 저거 타면서 멀미한다고 난리 쳤던 거 기억나? 얼마나 웃겼는지."},
+    {"img": "photos/54.jpg", "when": "2026.05.26", "text": "모자 진짜 웃기다. 그 포켓몬 닮은 거 있는데 이름이 기억 안 나네..", "pos": "50% 35%"},
+    {"img": "photos/55.jpg", "when": "2026.06.12", "text": "스타필드에서 월드컵 본 건 진짜 좋은 선택이었어. 너도 그렇게 생각하지? 이때 생각만 해도 너무 즐겁네.. 4년 뒤에도 하려나?", "pos": "50% 60%"},
+    {"img": "photos/56.jpg", "when": "2026.06.14", "text": "너 군대 가기 하루 전.. 내가 꼭 너랑 해 보고 싶었던 공방 체험을 네가 직접 찾아보고 예약해 줬어. 너랑 하는 건 정말 전부 다 좋은 것 같아. 진짜 재밌었는데.. 이때 너무 행복했어.", "pos": "50% 65%"},
+    {"img": "photos/57.jpg", "when": "2026.06.15", "text": "이때 내가 얼마나 슬펐는지 가늠이 돼? ㅜㅡㅜ 나 진짜 눈물 나오는 거 엄청 참았다고.."},
+    {"img": "photos/58.jpg", "when": "2026.06.18", "text": "너를 보내고 눈물로 지새우던 날들, 각대봉투를 꾸미면서 마음을 달랠 수 있었어. 몇십 시간을 그렇게 보내니까 좀 괜찮아지더라고..", "pos": "50% 30%"},
+    {"img": "photos/59.jpg", "when": "2026.06.22", "text": "아이패드 보면서 따라 그리는데, 혹시 네가 이 캐릭터를 모르면 어떡하지..? 하는 생각이 들더라고. 근데 어떡해, 이미 시작했는데. 아 몰라 하고 그냥 계속 그렸어."},
+    {"img": "photos/60.jpg", "when": "2026.07.11", "text": "내가 그린 것 중에 제일 쉽지 않았어. 이게 제일 오래 걸렸을걸? 네가 통화로 \"네 것도 진짜 대박이었는데, 어떤 사람은 각대봉투 색이 아예 안 보이게 막 3D처럼 그림을 그렸더라. 그 사람은 무조건 미대일 거야.\" 라고 해서, 나도 무조건 빡센 걸로 해야겠다 생각했지. 그래서 이걸 고른 거야."},
+    {"img": "photos/61.jpg", "when": "2026.07.21", "text": "네 앞에 있던 친구가 좀 특이해서 너를 찾기 쉬웠던 것 같아. 오랜만에 드디어 널 볼 수 있어서 너무 행복했어."},
+    {"img": "photos/62.jpg", "when": "2026.07.21", "text": "생각보다 별로 안 탔더라. 나는 완전 새까맣게 탈 줄 알았어. 같이 2시간 정도밖에 못 있어서 엄청 아쉬웠던 것 같아.", "pos": "50% 40%"},
+    {"img": "photos/63.jpg", "when": "2026.08.13", "text": "600일이라고 전혀 예상 못 했던 케이크를 우리 집으로 배송시켜 놨었어! 진짜 너무 이뻤고, 너무 감동이었어. 군돌이에 자랑했더니 다들 엄청 부러워했었지.", "pos": "50% 40%"},
+    {"img": "photos/64.jpg", "when": "2026.09.12", "text": "자대 가고 처음 외박 나와서 너를 본 날이야! ㅎㅎ 완전 잼민이 같네. 이 감자 말랑이 아직도 내 책상 바로 옆에 있어."},
+    {"img": "photos/65.jpg", "when": "2026.09.13", "text": "분명 생일은 넌데, 밥도 디저트도 전부 네가 샀어! 내가 해야 할 일이었는데 너무 미안하고 고마웠어."},
+    {"img": "photos/66.jpg", "when": "2026.10.09", "text": "이날 너랑 통화를 진짜 오래 해서 기분 좋았는데!", "pos": "15% 50%"},
+    {"img": "photos/67.jpg", "when": "2026.11.08", "text": "두 번째 외박이야. 춘천에 가서 닭갈비 먹었는데 역시 맛있었어! 내가 좋아하는 맵슐랭도 먹구 너무 행복했어."},
+    {"img": "photos/68.jpg", "when": "2026.11.27", "text": "루미큐브 또 하고 싶네. 너랑 나랑 실력이 비슷해서 재밌는 것 같아 ㅋㅋㅋ"},
+    {"img": "photos/69.jpg", "when": "2026.12.05", "text": "세 번째 외박이네 ㅎㅎ 너랑 스타필드에서 놀아서 그런지 옛날 생각도 나고, 너무 즐겁게 데이트한 것 같아. 그리고 다음 날 네가 뽑아 준 모몽가 인형은 지금도 내 침대에서 항상 함께 잔다? ㅋㅋㅋ"}
   ];
-  document.getElementById('mems').innerHTML=mems.map((m,i)=>`<figure class="pol" style="margin:0">
-    <div class="ph">${m.img?`<img src="${m.img}" alt="${m.title}" loading="lazy">`:`사진 ${i+1} 자리`}</div>
-    <p class="when">${m.when}</p><h3>${m.title}</h3><p>${m.text}</p></figure>`).join('');
 
-  const env=document.getElementById('env'),stage=document.getElementById('stage'),inside=document.getElementById('inside'),hint=document.getElementById('hint');
-  env.addEventListener('click',()=>{
-    if(stage.classList.contains('open'))return;
-    stage.classList.add('open');hint.textContent='';
-    inside.classList.add('show');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>inside.classList.add('in')));
-    setTimeout(()=>inside.scrollIntoView({behavior:'smooth',block:'start'}),1100);
-  });
+  /* ✏️ 2주년 편지: 문단 하나가 한 줄. 첫 문단은 크게 나와 */
+  const letter=[
+    "재인아, 우리 벌써 2주년이야.",
+    "편지 내용을 여기에 써.",
+    "메리 크리스마스, 많이 사랑해."
+  ];
+  /* ============================================ */
+
+  // 같은 날짜끼리 묶기
+  const groups=[];
+  for(const m of mems){
+    const g=groups[groups.length-1];
+    if(g&&g.when===m.when) g.items.push(m); else groups.push({when:m.when,items:[m]});
+  }
+  document.getElementById('mems').innerHTML=groups.map(g=>`
+    <figure class="reveal">
+      <p class="when">${g.when}</p>
+      <div class="photos" style="--n:${g.items.length}">${g.items.map(m=>`<div class="ph"><img src="${m.img}" alt="" loading="lazy" decoding="async"${m.pos?` style="object-position:${m.pos}"`:''}></div>`).join('')}</div>
+      ${g.items.map(m=>`<p class="txt">${m.text}</p>`).join('')}
+    </figure>`).join('');
+  document.getElementById('letter').innerHTML=letter.map(p=>`<p>${p}</p>`).join('');
+
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}),{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
+
+  // 비밀번호 확인 (비밀번호 자체가 아니라 SHA-256 값만 저장)
+  const PW_HASH="2847f0c18face2bd4e205f31e39d4d3a27479d2263e1d5cab998f0712e578d55";
+  const unlock=()=>document.body.classList.add('unlocked');
+  try{ localStorage.removeItem('jaein-ok'); }catch(e){}
+  const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const pw=document.getElementById('pw'),err=document.getElementById('err'),slots=[...document.querySelectorAll('.slot')],box=document.getElementById('slots');
+  const paint=()=>slots.forEach((s,i)=>{s.classList.toggle('on',i<pw.value.length);s.classList.toggle('cur',i===pw.value.length&&document.activeElement===pw)});
+  const check=async()=>{
+    if(await sha(pw.value)===PW_HASH){
+      const g=document.getElementById('gate');g.style.opacity=0;
+      setTimeout(()=>{unlock();scrollTo(0,0)},450);
+    }else{
+      err.textContent='다시 생각해 봐!';
+      box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');
+      setTimeout(()=>{pw.value='';paint()},400);
+    }
+  };
+  pw.addEventListener('input',()=>{pw.value=pw.value.replace(/\D/g,'').slice(0,6);err.textContent='';paint();if(pw.value.length===6)check()});
+  pw.addEventListener('focus',paint);pw.addEventListener('blur',paint);
+  document.getElementById('gateForm').addEventListener('submit',e=>{e.preventDefault();if(pw.value.length===6)check()});
+
+  document.getElementById('cover').addEventListener('click',()=>{document.body.classList.add('open');document.documentElement.classList.add('snap');scrollTo(0,0)});
 }
 </script>
 </body>
