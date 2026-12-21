@@ -24,9 +24,11 @@ button{font:inherit;color:inherit}
 @keyframes blink{50%{opacity:.3}}
 
 /* ===== 본문 ===== */
-main{display:none;max-width:480px;margin:0 auto;padding:0 22px}
-html.snap{scroll-snap-type:y mandatory}
-.intro{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;scroll-snap-align:start}
+/* 본문은 화면 전체를 덮는 스크롤 상자: 폰 주소창이 줄었다 늘었다 해도 화면이 흔들리지 않게 */
+main{display:none;position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:y mandatory;padding:0 22px}
+main>*{max-width:436px;margin-left:auto;margin-right:auto}
+body.open{overflow:hidden}
+.intro{position:relative;height:var(--vh,100svh);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;scroll-snap-align:start}
 .intro .period{font-size:16px;color:var(--sub);margin:0 0 14px}
 .intro .big{font-size:clamp(36px,10vw,46px);line-height:1.15;margin:0}
 .intro .rule{width:44px;margin:22px auto;animation:none}
@@ -35,16 +37,16 @@ html.snap{scroll-snap-type:y mandatory}
 .down{position:absolute;bottom:40px;left:0;right:0;font-size:15px;color:#b5b5b5}
 .down svg{display:block;margin:8px auto 0;animation:bob 1.8s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
-.snap-end{min-height:100svh;display:flex;align-items:center;scroll-snap-align:center}
+.snap-end{height:var(--vh,100svh);display:flex;align-items:center;scroll-snap-align:start}
 .letter-wrap{padding:64px 0 0;scroll-snap-align:start}
 body.open .cover{display:none}
-body.open main{display:block;animation:up 1s ease both}
-@keyframes up{from{opacity:0;transform:translateY(24px)}}
+body.open main{display:block;animation:up .8s ease both}
+@keyframes up{from{opacity:0}}
 
 /* 타임라인 */
 .line{position:relative;padding-left:28px}
 .line::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--line)}
-figure{margin:0;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:32px 0;scroll-snap-align:center;scroll-snap-stop:always}
+figure{margin:0;min-height:var(--vh,100svh);display:flex;flex-direction:column;justify-content:center;padding:32px 0;scroll-snap-align:start;scroll-snap-stop:always}
 .when{position:relative;font-size:15px;color:var(--red);margin:0 0 10px}
 .when::before{content:"";position:absolute;left:-27px;top:7px;width:9px;height:9px;border-radius:50%;background:#fff;border:1.5px solid var(--red)}
 .photos{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin-bottom:14px}
@@ -63,8 +65,8 @@ figure{margin:0;min-height:100svh;display:flex;flex-direction:column;justify-con
 .end svg{display:block;margin:0 auto 10px}
 
 /* 스크롤 등장 효과 */
-.reveal{opacity:0;transform:translateY(20px);transition:opacity .9s ease,transform .9s ease}
-.reveal.seen{opacity:1;transform:none}
+.reveal{opacity:0;transition:opacity .7s ease}
+.reveal.seen{opacity:1}
 /* ===== 비밀번호 ===== */
 .gate{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .6s ease}
 .gate .lbl{font-size:18px;color:var(--sub);margin:0}
@@ -256,7 +258,10 @@ body.unlocked .gate{display:none}
   pw.addEventListener('focus',paint);pw.addEventListener('blur',paint);
   document.getElementById('gateForm').addEventListener('submit',e=>{e.preventDefault();if(pw.value.length===6)check()});
 
-  document.getElementById('cover').addEventListener('click',()=>{document.body.classList.add('open');document.documentElement.classList.add('snap');scrollTo(0,0)});
+  const mainEl=document.querySelector('main');
+  const setVh=()=>{if(mainEl.clientHeight)document.documentElement.style.setProperty('--vh',mainEl.clientHeight+'px')};
+  addEventListener('resize',setVh);
+  document.getElementById('cover').addEventListener('click',()=>{document.body.classList.add('open');mainEl.scrollTop=0;setVh()});
 }
 </script>
 </body>
